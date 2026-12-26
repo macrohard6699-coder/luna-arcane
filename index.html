@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LUNA ARCANA 月之秘語 — 互動概念原型</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fonts: Cormorant Garamond, Noto Serif TC, Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+TC:wght@300;400;500;600&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            nocturne: '#1F1A38',
+            nocturneDeep: '#151128',
+            dusk: '#2A234A',
+            violetMystic: '#4A3F7A',
+            lavenderMist: '#8E7CC3',
+            lotusRose: '#C98BB8',
+            lotusMauve: '#D8A7C8',
+            champagne: '#E6C79C',
+            champagneDark: '#D4AF7A',
+          },
+          fontFamily: {
+            display: ['"Cormorant Garamond"', '"Noto Serif TC"', 'serif'],
+            serifTC: ['"Noto Serif TC"', 'serif'],
+            sansTC: ['"Noto Sans TC"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-nocturne: #1F1A38;
+      --bg-dusk: #2A234A;
+      --accent-gold: #E6C79C;
+      --accent-gold-dim: rgba(230, 199, 156, 0.35);
+      --glass-bg: rgba(42, 35, 74, 0.62);
+      --glass-border: rgba(230, 199, 156, 0.28);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 50% 0%, #2F2656 0%, #1A1530 55%, #110D21 100%);
+      color: #F4EFFA;
+      font-family: 'Noto Sans TC', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Subtle film grain / paper texture overlay */
+    .grain-overlay {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      opacity: 0.045;
+      background-image: radial-gradient(rgba(255,255,255,0.65) 0.6px, transparent 0.6px);
+      background-size: 4px 4px;
+    }
+
+    /* Frosted glass panels */
+    .glass-panel {
+      background: linear-gradient(155deg, rgba(74, 63, 122, 0.38) 0%, rgba(31, 26, 56, 0.78) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(230, 199, 156, 0.28);
+      box-shadow: 0 12px 32px rgba(9, 6, 20, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-soft {
+      background: rgba(244, 239, 250, 0.08);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(230, 199, 156, 0.22);
+    }
+
+    .gold-cta {
+      background: linear-gradient(125deg, rgba(201, 139, 184, 0.36) 0%, rgba(142, 124, 195, 0.42) 50%, rgba(230, 199, 156, 0.28) 100%);
+      border: 1px solid rgba(230, 199, 156, 0.68);
+      box-shadow: 0 0 24px rgba(230, 199, 156, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .gold-cta:hover {
+      transform: translateY(-1px);
+      border-color: #E6C79C;
+      box-shadow: 0 0 30px rgba(230, 199, 156, 0.32);
+    }
+    .gold-cta:active {
+      transform: scale(0.985);
+    }
+
+    /* Breathing aura & starlight animations */
+    @keyframes breatheGlow {
+      0%, 100% { filter: drop-shadow(0 0 14px rgba(201, 139, 184, 0.35)) drop-shadow(0 0 28px rgba(230, 199, 156, 0.18)); }
+      50% { filter: drop-shadow(0 0 24px rgba(216, 167, 200, 0.58)) drop-shadow(0 0 42px rgba(230, 199, 156, 0.32)); }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes scanBeam {
+      0% { top: 6%; opacity: 0; }
+      20% { opacity: 0.85; }
+      80% { opacity: 0.85; }
+      100% { top: 92%; opacity: 0; }
+    }
+
+    .animate-breathe { animation: breatheGlow 5.5s ease-in-out infinite; }
+    .animate-float { animation: floatSlow 6s ease-in-out infinite; }
+    .scan-beam { animation: scanBeam 2.6s ease-in-out infinite; }
+
+    /* Reduced Motion support */
+    .reduced-motion .animate-breathe,
+    .reduced-motion .animate-float,
+    .reduced-motion .scan-beam,
+    .reduced-motion * {
+      animation: none !important;
+      transition-duration: 0.01ms !important;
+    }
+
+    /* Card 3D flip */
+    .perspective-1000 { perspective: 1000px; }
+    .transform-style-3d { transform-style: preserve-3d; }
+    .backface-hidden { backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+
+    /* Custom subtle scrollbar */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Desktop phone frame mode */
+    .phone-frame {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      position: relative;
+      background: linear-gradient(180deg, #241D44 0%, #1C1636 38%, #151029 100%);
+      box-shadow: 0 0 80px rgba(0, 0, 0, 0.65);
+    }
+    @media (min-width: 640px) {
+      .phone-frame.framed-mode {
+        min-height: 860px;
+        height: 92dvh;
+        margin: 3.5dvh auto;
+        border-radius: 36px;
+        border: 1px solid rgba(230, 199, 156, 0.34);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      .phone-frame.framed-mode .app-scroll-area {
+        flex: 1;
+        overflow-y: auto;
+        padding-bottom: 92px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- Desktop subtle mode switcher -->
+  <div class="hidden sm:flex fixed top-4 right-4 z-50 items-center gap-2 glass-soft rounded-full px-3 py-1.5 text-xs text-champagne/90">
+    <span class="opacity-75">檢視模式</span>
+    <button id="toggleFrameBtn" type="button" class="px-2.5 py-0.5 rounded-full bg-champagne/20 hover:bg-champagne/30 text-champagne transition cursor-pointer">
+      手機框
+    </button>
+  </div>
+
+  <div id="appShell" class="phone-frame framed-mode">
+    <!-- Top Header with Embedded LUNA ARCANA Logo -->
+    <header class="sticky top-0 z-30 px-4 pt-3 pb-2.5 flex items-center justify-between bg-[#1B1534]/80 backdrop-blur-md border-b border-champagne/15">
+      <button id="headerLogoBtn" type="button" class="flex items-center gap-2.5 text-left cursor-pointer group" aria-label="返回首頁">
+        <!-- SVG Logo Mark: Crescent moon cradling 3-petal lotus with 4-point star -->
+        <svg class="w-9 h-9 shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="goldGrad" x1="15" y1="12" x2="88" y2="92" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#F2DEC0" />
+              <stop offset="55%" stop-color="#E6C79C" />
+              <stop offset="100%" stop-color="#C69D66" />
+            </linearGradient>
+            <linearGradient id="petalGrad" x1="50" y1="24" x2="50" y2="82" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#D8A7C8" stop-opacity="0.72" />
+              <stop offset="100%" stop-color="#8E7CC3" stop-opacity="0.58" />
+            </linearGradient>
+          </defs>
+          <!-- Crescent moon -->
+          <path d="M27 17C14 29 11 49 19 66C27 83 47 92 66 87C74 85 80 81 84 76C67 84 46 79 34 63C23 48 24 29 34 15C31 15 29 16 27 17Z" fill="url(#goldGrad)" />
+          <path d="M73 17C86 29 89 49 81 66C78 72 74 77 69 81C77 71 80 56 75 41C72 31 67 23 61 18C65 16 69 16 73 17Z" fill="url(#goldGrad)" opacity="0.88" />
+          <!-- Left & right petals -->
+          <path d="M49 77C36 74 26 62 25 47C36 49 45 58 49 77Z" fill="url(#petalGrad)" stroke="url(#goldGrad)" stroke-width="2.2" stroke-linejoin="round" />
+          <path d="M51 77C64 74 74 62 75 47C64 49 55 58 51 77Z" fill="url(#petalGrad)" stroke="url(#goldGrad)" stroke-width="2.2" stroke-linejoin="round" />
+          <!-- Center petal -->
+          <path d="M50 26C41 39 39 58 50 77C61 58 59 39 50 26Z" fill="url(#petalGrad)" stroke="url(#goldGrad)" stroke-width="2.4" stroke-linejoin="round" />
+          <!-- 4-point star -->
+          <path d="M50 40L52.6 47.4L60 50L52.6 52.6L50 60L47.4 52.6L40 50L47.4 47.4L50 40Z" fill="#F5E6CC" />
+        </svg>
+        <div class="leading-tight">
+          <div class="font-display tracking-[0.22em] text-sm font-semibold text-champagne">LUNA ARCANA</div>
+          <div class="font-serifTC text-[11px] tracking-[0.28em] text-lotusMauve/90">月之秘語</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <span id="deckScopeBadge" class="text-[10px] px-2 py-0.5 rounded-full border border-champagne/30 bg-violetMystic/30 text-champagne/90">
+          22主牌＋原創
+        </span>
+        <button id="headerProfileBtn" type="button" class="w-8 h-8 rounded-full border border-champagne/40 bg-dusk/80 flex items-center justify-center text-champagne hover:bg-violetMystic/50 transition cursor-pointer" aria-label="我的與設定">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <circle cx="12" cy="8.5" r="3.5" />
+            <path d="M5 19.5c1.5-3.2 4.2-4.8 7-4.8s5.5 1.6 7 4.8" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Route Container -->
+    <main id="viewContainer" class="app-scroll-area px-4 pt-4 pb-28 space-y-5"></main>
+
+    <!-- Toast / Gentle Notification -->
+    <div id="toastBox" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-50 max-w-[360px] w-[88%] px-4 py-2.5 rounded-2xl glass-panel border border-champagne/60 text-xs text-center text-champagne shadow-xl"></div>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="fixed sm:absolute bottom-0 inset-x-0 z-30 bg-[#1A1432]/92 backdrop-blur-lg border-t border-champagne/25 px-2 py-1.5">
+      <div class="grid grid-cols-4 gap-1 max-w-[440px] mx-auto">
+        <button data-nav="home" class="nav-btn flex flex-col items-center py-1.5 rounded-2xl text-xs transition cursor-pointer">
+          <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" stroke-linejoin="round" />
+          </svg>
+          <span>首頁</span>
+        </button>
+        <button data-nav="reading" class="nav-btn flex flex-col items-center py-1.5 rounded-2xl text-xs transition cursor-pointer">
+          <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <rect x="4" y="5" width="11" height="15" rx="2" transform="rotate(-7 4 5)" />
+            <rect x="9" y="4" width="11" height="15" rx="2" transform="rotate(6 9 4)" />
+            <path d="M14.5 9.5l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1 1-2.2z" fill="currentColor" stroke="none" />
+          </svg>
+          <span>解牌</span>
+        </button>
+        <button data-nav="learn" class="nav-btn flex flex-col items-center py-1.5 rounded-2xl text-xs transition cursor-pointer">
+          <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M12 6.5C9.8 4.8 6.8 4.5 4 5.5v13c2.8-1 5.8-.7 8 1 2.2-1.7 5.2-2 8-1v-13c-2.8-1-5.8-.7-8 1z" stroke-linejoin="round" />
+            <path d="M12 6.5v13" />
+          </svg>
+          <span>學習</span>
+        </button>
+        <button data-nav="profile" class="nav-btn flex flex-col items-center py-1.5 rounded-2xl text-xs transition cursor-pointer">
+          <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <circle cx="12" cy="8" r="3.5" />
+            <path d="M5 20c1.4-3.3 4-5 7-5s5.6 1.7 7 5" stroke-linecap="round" />
+          </svg>
+          <span>我的</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Card Detail Modal -->
+    <div id="cardModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+      <div class="glass-panel w-full max-w-[410px] rounded-3xl p-5 border border-champagne/45 max-h-[84dvh] overflow-y-auto space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div id="modalCardNum" class="text-[11px] tracking-[0.2em] text-champagne/80 uppercase"></div>
+            <h3 id="modalCardTitle" class="font-serifTC text-xl font-semibold text-champagne"></h3>
+          </div>
+          <button id="closeModalBtn" type="button" class="w-8 h-8 rounded-full border border-champagne/30 text-champagne/80 hover:bg-white/10 cursor-pointer">✕</button>
+        </div>
+        <div id="modalCardBody" class="space-y-3 text-sm leading-relaxed text-[#EFE9F7]"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. Domain Knowledge & Mock Data (from PDF Concept Spec)
+    // =========================================================
+    const THEMES = [
+      {
+        id: 'love',
+        label: '感情與關係',
+        icon: '♡',
+        sample: '我可以如何理解這段關係目前的狀態？',
+      },
+      {
+        id: 'career',
+        label: '事業與方向',
+        icon: '✦',
+        sample: '面對眼前的工作選擇，我需要留意什麼？',
+      },
+      {
+        id: 'self',
+        label: '自我與其他',
+        icon: '☾',
+        sample: '我最近感到停滯，可以從哪裡開始調整？',
+      },
+    ];
+
+    const TAROT_DECK = [
+      {
+        id: 'fool',
+        code: '00 · MAJOR',
+        name: '愚者 The Fool',
+        symbol: '✦',
+        upright: '帶著好奇與開放踏出第一步，不必等所有條件都完美。',
+        reversed: '可能因過度疲憊或逃避決定而猶豫，先給自己一點喘息。',
+        details: '懸崖邊的微光象徵未知並非危險，而是邀請你聽見內在的直覺。',
+        misconception: '不等於魯莽或缺乏責任感；它更像是在既有限制裡保留彈性。',
+        practice: '今天有一件小事，你願意用「試試看」而不是「一定要成功」的心情去做嗎？',
+      },
+      {
+        id: 'high-priestess',
+        code: '02 · MAJOR',
+        name: '女祭司 The High Priestess',
+        symbol: '☽',
+        upright: '答案正在安靜沉澱，先傾聽直覺與身體感受，而非急著表態。',
+        reversed: '外在噪音太多，或你壓抑了原本已經知道的界線。',
+        details: '雙柱之間的簾幕與月相提醒：留白本身也是一種判斷。',
+        misconception: '不是冷漠或退縮，而是把能量收回來辨識真偽。',
+        practice: '在回覆重要訊息前，先深呼吸三次，問自己最真實的感受是什麼？',
+      },
+      {
+        id: 'lovers',
+        code: '06 · MAJOR',
+        name: '戀人 The Lovers',
+        symbol: '◈',
+        upright: '核心在於價值對齊與真誠選擇，關係需要雙向的靠近。',
+        reversed: '內在拉扯或溝通落差浮現，先釐清你真正想守護的是什麼。',
+        details: '不只是浪漫配對，也代表你如何與自己的渴望站在一起。',
+        misconception: '不代表沒有摩擦；真正的連結包含坦承需求。',
+        practice: '寫下一句你希望被理解的話，但不急著立刻丟給對方。',
+      },
+      {
+        id: 'hermit',
+        code: '09 · MAJOR',
+        name: '隱者 The Hermit',
+        symbol: '✧',
+        upright: '提著燈走自己的節奏，短暫抽離是為了看清真正重要的事。',
+        reversed: '過度孤立或把「需要幫忙」誤認為軟弱。',
+        details: '燈光只照亮腳前幾步，這正是此刻剛好的視野。',
+        misconception: '不是永遠走不出來，而是階段性的校準。',
+        practice: '今晚留 15 分鐘無螢幕時間，讓思緒沉澱。',
+      },
+      {
+        id: 'star',
+        code: '17 · MAJOR',
+        name: '星星 The Star',
+        symbol: '✦',
+        upright: '溫柔的修復與希望正在發生，允許自己相信微小的光。',
+        reversed: '對期待感到疲乏，需要降低對自己的苛責。',
+        details: '水壺傾注於大地與池水，象徵付出與自我滋養的循環。',
+        misconception: '不是立刻奇蹟降臨，而是心境開始不再那麼緊繃。',
+        practice: '記下今天一個讓你覺得「還不錯」的微小瞬間。',
+      },
+      {
+        id: 'moon',
+        code: '18 · MAJOR',
+        name: '月亮 The Moon',
+        symbol: '☾',
+        upright: '情緒與想像被放大，霧裡看花時先別急著替他人下定論。',
+        reversed: '迷霧開始退去，某些不安其實來自舊經驗的投射。',
+        details: '月光下的小徑蜿蜒，提醒區分「事實」與「擔心的劇本」。',
+        misconception: '不等於欺騙或厄運，而是潛意識正在整理未竟之事。',
+        practice: '把腦中最糟的假設寫下來，再標註哪些是已發生的事實。',
+      },
+      {
+        id: 'luna-lotus',
+        code: 'LUNA · ORIGINAL',
+        name: '秘語之蓮 Lotus of Luna',
+        symbol: '❀',
+        upright: '在深色水面綻放的清醒，允許脆弱與溫柔同時存在。',
+        reversed: '過度迎合他人而忘了自己的根，需要回到呼吸。',
+        details: 'Luna 原創牌組意象：蓮花與月相共存，象徵不靠逞強也能站穩。',
+        misconception: '不是要求你永遠保持平靜，而是接納起伏。',
+        practice: '雙手輕放胸口，對自己說一句「我現在這樣已經很努力了」。',
+      },
+    ];
+
+    const POSITIONS = [
+      { index: 0, label: '① 現況', desc: '此刻的能量與處境' },
+      { index: 1, label: '② 阻礙', desc: '卡住或需要留意的盲點' },
+      { index: 2, label: '③ 建議', desc: '可嘗試的視角與一步' },
+    ];
+
+    const CLOSING_QUOTES = [
+      '先讓自己被聽見，再慢慢尋找方向。',
+      '你不必一次看清整條路。',
+      '溫柔不是退讓，而是給自己留出呼吸的空間。',
+    ];
+
+    const INITIAL_ECHOES = [
+      {
+        id: 'e1',
+        nick: '霧裡行舟',
+        theme: '感情與關係',
+        text: '抽到「月亮」逆位後才發現，我一直在替對方寫劇本。先安靜下來，反而知道怎麼開口了。',
+        isDemo: true,
+        consent: true,
+      },
+      {
+        id: 'e2',
+        nick: '晚風拾光',
+        theme: '事業與方向',
+        text: '「隱者」提醒我不用急著在週末前做決定，先把手邊一份清單整理完就好。',
+        isDemo: true,
+        consent: true,
+      },
+    ];
+
+    // =========================================================
+    // 2. Application State
+    // =========================================================
+    const state = {
+      route: 'home', // home | guide | tutorial | camera | confirm | reading | learn | profile
+      theme: 'love',
+      question: THEMES[0].sample,
+      backgroundNote: '',
+      // Gentle agent dialogue state
+      guideStep: 0, // 0: feeling, 1: intent, 2: confirm suggested question
+      guideAnswers: { feeling: '', intent: '' },
+      suggestedQuestion: '',
+      // Camera & confirmation state
+      scanStatus: 'idle', // idle | scanning | done
+      uploadedSource: null, // null | camera | album
+      drawnCards: [
+        { pos: 0, cardId: 'moon', orientation: 'upright', confidence: '94%' },
+        { pos: 1, cardId: 'high-priestess', orientation: 'reversed', confidence: '89%' },
+        { pos: 2, cardId: 'star', orientation: 'upright', confidence: '96%' },
+      ],
+      flippedCards: [false, false, false],
+      // Reading follow-up chat
+      followUps: [],
+      quoteIndex: 0,
+      // Learn & echoes
+      cardSearch: '',
+      cardFilter: 'all',
+      echoes: [...INITIAL_ECHOES],
+      // Settings & v1 concept
+      reducedMotion: false,
+      deckScope: 'luna', // major22 | full78 | luna
+      retentionPolicy: 'session', // session | 7days | manual
+      consentEchoPublic: false,
+      creditsRemaining: 2,
+      specOpen: false,
+    };
+
+    // =========================================================
+    // 3. Helper Functions
+    // =========================================================
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
+    }
+
+    function getCardById(id) {
+      return TAROT_DECK.find((c) => c.id === id) || TAROT_DECK[0];
+    }
+
+    function escapeHtml(str = '') {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function setRoute(nextRoute) {
+      state.route = nextRoute;
+      render();
+      const scrollArea = document.querySelector('.app-scroll-area');
+      if (scrollArea) scrollArea.scrollTop = 0;
+    }
+
+    function updateNavHighlight() {
+      const activeTab =
+        state.route === 'home' ? 'home' :
+        state.route === 'learn' ? 'learn' :
+        state.route === 'profile' ? 'profile' : 'reading';
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const isActive = btn.dataset.nav === activeTab;
+        btn.classList.toggle('text-champagne', isActive);
+        btn.classList.toggle('bg-violetMystic/35', isActive);
+        btn.classList.toggle('text-[#C7BDD9]', !isActive);
+      });
+    }
+
+    function updateDeckBadge() {
+      const map = {
+        major22: '22張大牌',
+        full78: '完整78張',
+        luna: '22主牌＋原創',
+      };
+      document.getElementById('deckScopeBadge').textContent = map[state.deckScope] || '22主牌＋原創';
+    }
+
+    // =========================================================
+    // 4. Views Renderers
+    // =========================================================
+    function renderHome() {
+      const activeTheme = THEMES.find((t) => t.id === state.theme) || THEMES[0];
+      return `
+        <!-- Hero Artwork: Lotus & 3-Card Arc (inspired by reference images) -->
+        <section class="relative glass-panel rounded-3xl p-4 overflow-hidden">
+          <div class="flex flex-col items-center text-center">
+            <div class="w-full max-w-[300px] animate-breathe">
+              <svg viewBox="0 0 320 175" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <radialGradient id="heroGlow" cx="50%" cy="45%" r="55%">
+                    <stop offset="0%" stop-color="#D8A7C8" stop-opacity="0.35" />
+                    <stop offset="60%" stop-color="#8E7CC3" stop-opacity="0.12" />
+                    <stop offset="100%" stop-color="#1F1A38" stop-opacity="0" />
+                  </radialGradient>
+                  <linearGradient id="lotusFill" x1="160" y1="14" x2="160" y2="112" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#F2DEC0" stop-opacity="0.9" />
+                    <stop offset="48%" stop-color="#D8A7C8" stop-opacity="0.72" />
+                    <stop offset="100%" stop-color="#6B5AA3" stop-opacity="0.55" />
+                  </linearGradient>
+                </defs>
+                <ellipse cx="160" cy="88" rx="145" ry="78" fill="url(#heroGlow)" />
+                <!-- Arch line -->
+                <path d="M52 135 A108 108 0 0 1 268 135" stroke="#E6C79C" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="3 4" />
+                <!-- Stars -->
+                <path d="M160 12l2.5 6.5L169 21l-6.5 2.5L160 30l-2.5-6.5L151 21l6.5-2.5z" fill="#F5E6CC" />
+                <circle cx="64" cy="52" r="1.5" fill="#E6C79C" opacity="0.8" />
+                <circle cx="256" cy="48" r="1.8" fill="#E6C79C" opacity="0.75" />
+                <circle cx="94" cy="34" r="1.2" fill="#D8A7C8" opacity="0.9" />
+                <circle cx="228" cy="36" r="1.2" fill="#D8A7C8" opacity="0.9" />
+
+                <!-- Lotus petals -->
+                <path d="M160 34C143 58 140 88 160 112C180 88 177 58 160 34Z" fill="url(#lotusFill)" stroke="#E6C79C" stroke-width="1.5" />
+                <path d="M156 112C132 104 114 82 112 58C132 64 148 82 156 112Z" fill="url(#lotusFill)" stroke="#E6C79C" stroke-width="1.4" />
+                <path d="M164 112C188 104 206 82 208 58C188 64 172 82 164 112Z" fill="url(#lotusFill)" stroke="#E6C79C" stroke-width="1.4" />
+                <path d="M152 113C118 112 88 98 70 80C102 82 130 94 152 113Z" fill="#8E7CC3" fill-opacity="0.38" stroke="#E6C79C" stroke-width="1.2" />
+                <path d="M168 113C202 112 232 98 250 80C218 82 190 94 168 113Z" fill="#8E7CC3" fill-opacity="0.38" stroke="#E6C79C" stroke-width="1.2" />
+
+                <!-- 3 Arc Cards -->
+                <g transform="translate(88 105) rotate(-14)">
+                  <rect width="38" height="58" rx="6" fill="#2A234A" stroke="#E6C79C" stroke-width="1.4" />
+                  <path d="M23 18a9 9 0 1 0 0 18 7.5 7.5 0 1 1 0-18z" fill="#E6C79C" opacity="0.85" />
+                </g>
+                <g transform="translate(141 99)">
+                  <rect width="38" height="62" rx="6" fill="#2A234A" stroke="#E6C79C" stroke-width="1.6" />
+                  <path d="M19 19l2.5 7.5L29 29l-6.5 2.5L19 39l-2.5-7.5L10 29l6.5-2.5z" fill="#F5E6CC" />
+                </g>
+                <g transform="translate(194 105) rotate(14)">
+                  <rect width="38" height="58" rx="6" fill="#2A234A" stroke="#E6C79C" stroke-width="1.4" />
+                  <circle cx="19" cy="29" r="7" stroke="#E6C79C" stroke-width="1.2" />
+                  <ellipse cx="19" cy="29" rx="13" ry="3.5" stroke="#D8A7C8" stroke-width="1" transform="rotate(-18 19 29)" />
+                </g>
+              </svg>
+            </div>
+
+            <h1 class="font-serifTC text-[22px] leading-snug font-semibold text-champagne mt-1">
+              拍下你的塔羅牌，讀懂此刻的訊息。
+            </h1>
+            <p class="text-xs text-[#DDD4EC] mt-1.5 max-w-[300px] leading-relaxed">
+              帶著一個問題，抽出三張牌，讓我們陪你一起理解。
+            </p>
+
+            <!-- Primary & Secondary CTAs -->
+            <div class="w-full mt-4 space-y-2.5">
+              <button id="startReadingBtn" type="button" class="gold-cta w-full py-3 px-4 rounded-2xl text-sm font-medium text-[#FFF8EC] flex items-center justify-center gap-2 cursor-pointer">
+                <span>✦</span>
+                <span>開始解牌</span>
+              </button>
+              <button id="tutorialBtn" type="button" class="w-full py-2.5 px-4 rounded-2xl glass-soft text-xs text-champagne hover:bg-white/10 transition cursor-pointer">
+                我是新手，先學怎麼抽牌
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Two Starting Modes -->
+        <section class="glass-panel rounded-3xl p-4 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h2 class="font-serifTC text-sm font-semibold text-champagne">我已經有問題了</h2>
+            <button id="openGuideBtn" type="button" class="text-xs text-lotusMauve underline underline-offset-4 hover:text-champagne cursor-pointer">
+              我想先說說發生了什麼 →
+            </button>
+          </div>
+
+          <!-- Three Themes -->
+          <div class="grid grid-cols-3 gap-2">
+            ${THEMES.map((t) => {
+              const active = t.id === state.theme;
+              return `
+                <button data-theme="${t.id}" type="button" class="theme-chip rounded-2xl p-2.5 text-center border transition cursor-pointer ${
+                  active
+                    ? 'bg-violetMystic/65 border-champagne text-champagne shadow-md'
+                    : 'bg-nocturne/55 border-champagne/20 text-[#CFC5E2] hover:border-champagne/45'
+                }">
+                  <div class="text-base mb-0.5">${t.icon}</div>
+                  <div class="text-[11px] font-medium leading-tight">${t.label}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Editable Question Input -->
+          <div class="space-y-1.5">
+            <label for="questionInput" class="block text-[11px] text-[#C6BCE0]">
+              示範問題可自由修改（背景可略過，不強迫分享私人細節）
+            </label>
+            <textarea
+              id="questionInput"
+              rows="2"
+              class="w-full rounded-2xl bg-nocturneDeep/75 border border-champagne/30 px-3.5 py-2.5 text-sm text-[#F6F1FC] placeholder:text-[#9D91B8] focus:outline-none focus:border-champagne"
+              placeholder="輸入你想釐清的問題..."
+            >${escapeHtml(state.question)}</textarea>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="goCameraFromHomeBtn" type="button" class="flex-1 py-2.5 rounded-2xl bg-champagne/20 hover:bg-champagne/30 border border-champagne/50 text-xs font-medium text-champagne transition cursor-pointer">
+              確認問題並拍照辨識
+            </button>
+            <button id="resetSampleBtn" type="button" class="px-3 py-2.5 rounded-2xl glass-soft text-xs text-[#CFC5E2] hover:text-champagne cursor-pointer">
+              套用${activeTheme.label}範例
+            </button>
+          </div>
+        </section>
+
+        <!-- Subtle Quote -->
+        <p class="text-center font-serifTC text-xs tracking-[0.18em] text-champagne/75 py-1">
+          ✦ 你不必一次看清整條路。 ✦
+        </p>
+      `;
+    }
+
+    function renderGuide() {
+      const step = state.guideStep;
+      const suggested =
+        state.suggestedQuestion ||
+        `面對這段處境（${state.guideAnswers.feeling || '目前的起伏'}），我需要理解什麼，又可以怎麼行動？`;
+
+      return `
+        <section class="glass-panel rounded-3xl p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[11px] tracking-[0.18em] text-champagne/75">GENTLE AGENT</div>
+              <h2 class="font-serifTC text-lg font-semibold text-champagne">先聽懂，再一起讀牌</h2>
+            </div>
+            <button id="skipGuideBtn" type="button" class="text-xs px-3 py-1.5 rounded-full glass-soft text-lotusMauve hover:text-champagne cursor-pointer">
+              略過背景，直接抽牌
+            </button>
+          </div>
+
+          <!-- Progress dots -->
+          <div class="flex items-center gap-1.5">
+            ${[0, 1, 2].map((i) => `<div class="h-1 flex-1 rounded-full ${i <= step ? 'bg-champagne' : 'bg-white/15'}"></div>`).join('')}
+          </div>
+
+          <!-- Conversation Bubbles -->
+          <div class="space-y-3 text-sm leading-relaxed">
+            <div class="rounded-2xl rounded-tl-sm bg-violetMystic/40 border border-champagne/25 p-3.5 text-[#F4EFFA]">
+              <div class="text-[10px] text-champagne/80 mb-1">Luna 引導</div>
+              你可以從最近讓你在意的那件事說起，不用整理得很完整，我們慢慢來。
+            </div>
+
+            ${state.guideAnswers.feeling ? `
+              <div class="rounded-2xl rounded-tr-sm bg-nocturneDeep/85 border border-lotusMauve/35 p-3.5 ml-6 text-[#EAE2F8]">
+                <div class="text-[10px] text-lotusMauve mb-1">你</div>
+                ${escapeHtml(state.guideAnswers.feeling)}
+              </div>
+            ` : ''}
+
+            ${step >= 1 ? `
+              <div class="rounded-2xl rounded-tl-sm bg-violetMystic/40 border border-champagne/25 p-3.5 text-[#F4EFFA]">
+                <div class="text-[10px] text-champagne/80 mb-1">Luna 引導</div>
+                謝謝你分享。這次你最希望釐清的是什麼？是理解目前的狀況、決定下一步，還是先整理自己的感受？
+              </div>
+            ` : ''}
+
+            ${state.guideAnswers.intent ? `
+              <div class="rounded-2xl rounded-tr-sm bg-nocturneDeep/85 border border-lotusMauve/35 p-3.5 ml-6 text-[#EAE2F8]">
+                <div class="text-[10px] text-lotusMauve mb-1">你</div>
+                ${escapeHtml(state.guideAnswers.intent)}
+              </div>
+            ` : ''}
+
+            ${step >= 2 ? `
+              <div class="rounded-2xl rounded-tl-sm bg-violetMystic/45 border border-champagne/40 p-3.5 space-y-2.5">
+                <div class="text-[10px] text-champagne/85">Luna 整理確認</div>
+                <p class="text-xs text-[#EFE9F7]">
+                  你提到「${escapeHtml(state.guideAnswers.feeling || '最近有些在意的事')}」，希望「${escapeHtml(state.guideAnswers.intent || '釐清下一步')}」。我理解得對嗎？
+                </p>
+                <div class="rounded-xl bg-nocturneDeep/80 border border-champagne/30 p-3">
+                  <div class="text-[11px] text-champagne/80 mb-1">建議問題</div>
+                  <input id="suggestedQuestionInput" type="text" value="${escapeHtml(suggested)}" class="w-full bg-transparent text-sm text-white focus:outline-none" />
+                </div>
+                <div class="flex flex-wrap gap-2 pt-1">
+                  <button id="acceptSuggestedBtn" type="button" class="gold-cta px-3.5 py-2 rounded-xl text-xs text-white cursor-pointer">
+                    接受並去抽牌
+                  </button>
+                  <button id="keepOriginalBtn" type="button" class="px-3.5 py-2 rounded-xl glass-soft text-xs text-champagne cursor-pointer">
+                    保留原本問題
+                  </button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+
+          ${step < 2 ? `
+            <div class="pt-2 space-y-2">
+              <textarea id="guideInput" rows="2" class="w-full rounded-2xl bg-nocturneDeep/80 border border-champagne/30 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-champagne" placeholder="${step === 0 ? '例如：最近互動變少，不確定要不要主動聯絡...' : '例如：想先理解狀況，再決定下一步...'}"
+              ></textarea>
+              <button id="guideSendBtn" type="button" class="gold-cta w-full py-2.5 rounded-2xl text-sm text-white cursor-pointer">
+                送出回覆
+              </button>
+            </div>
+          ` : ''}
+        </section>
+      `;
+    }
+
+    function renderTutorial() {
+      return `
+        <section class="glass-panel rounded-3xl p-4 space-y-4">
+          <div>
+            <div class="text-[11px] tracking-[0.18em] text-champagne/75">3-STEP DRAW GUIDE</div>
+            <h2 class="font-serifTC text-lg font-semibold text-champagne">新手抽牌教學</h2>
+            <p class="text-xs text-[#D6CCE8] mt-1">不需要先懂塔羅，只要帶著剛確認的問題，依序抽出三張牌由左至右擺放。</p>
+          </div>
+
+          <div class="space-y-2.5">
+            ${POSITIONS.map((p) => `
+              <div class="rounded-2xl bg-nocturneDeep/65 border border-champagne/25 p-3.5 flex items-start gap-3">
+                <div class="w-9 h-9 rounded-xl bg-violetMystic/55 border border-champagne/40 flex items-center justify-center font-serifTC text-sm text-champagne shrink-0">
+                  ${p.label.slice(0, 1)}
+                </div>
+                <div>
+                  <div class="text-sm font-medium text-champagne">${p.label}</div>
+                  <div class="text-xs text-[#D4CBE6] mt-0.5">${p.desc}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="rounded-2xl bg-violetMystic/25 border border-champagne/20 p-3 text-xs text-[#E4DCF2] leading-relaxed">
+            小提醒：拍照時盡量讓三張牌完整入鏡、避免桌面反光。若辨識不清，隨時可以重拍或手動選牌。
+          </div>
+
+          <button id="tutorialToCameraBtn" type="button" class="gold-cta w-full py-3 rounded-2xl text-sm font-medium text-white cursor-pointer">
+            準備好了，開啟拍照引導
+          </button>
+        </section>
+      `;
+    }
+
+    function renderCamera() {
+      const isScanning = state.scanStatus === 'scanning';
+      return `
+        <section class="glass-panel rounded-3xl p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-serifTC text-lg font-semibold text-champagne">拍照辨識三張牌</h2>
+              <p class="text-xs text-[#CFC5E2]">問題：${escapeHtml(state.question)}</p>
+            </div>
+            <button id="backToTutorialBtn" type="button" class="text-xs text-champagne/80 underline cursor-pointer">教學</button>
+          </div>
+
+          <!-- Viewfinder with 3 dashed slots -->
+          <div class="relative rounded-3xl bg-[#110D23] border border-champagne/45 p-4 overflow-hidden min-h-[230px] flex flex-col justify-between">
+            ${isScanning ? `<div class="scan-beam absolute inset-x-3 h-1 bg-gradient-to-r from-transparent via-champagne to-transparent rounded-full z-20"></div>` : ''}
+
+            <div class="flex items-center justify-between text-[11px] text-champagne/85 z-10">
+              <span>${state.uploadedSource === 'album' ? '已載入相簿示意圖' : '相機取景框（模擬）'}</span>
+              <span>避免反光 · 完整入鏡</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 my-4 z-10">
+              ${POSITIONS.map((p) => `
+                <div class="aspect-[2/3] rounded-2xl border-2 border-dashed border-champagne/65 bg-violetMystic/15 flex flex-col items-center justify-center p-2 text-center">
+                  <span class="text-xs font-medium text-champagne">${p.label}</span>
+                  <span class="text-[10px] text-[#CFC5E2] mt-1">${isScanning ? '辨識中...' : '卡位對齊'}</span>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="text-[11px] text-center text-lotusMauve z-10">
+              ${isScanning ? '正在辨識牌面與正逆位，請稍候…' : '提示：鏡頭卡位僅協助擺放，拍照後仍可逐張確認。'}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="simulateScanBtn" type="button" class="gold-cta py-3 rounded-2xl text-sm font-medium text-white cursor-pointer" ${isScanning ? 'disabled' : ''}>
+              ${isScanning ? '辨識中...' : '模擬拍照辨識'}
+            </button>
+            <button id="albumUploadBtn" type="button" class="glass-soft py-3 rounded-2xl text-sm text-champagne hover:bg-white/10 cursor-pointer" ${isScanning ? 'disabled' : ''}>
+              相簿上傳（模擬）
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderConfirm() {
+      return `
+        <section class="glass-panel rounded-3xl p-4 space-y-4">
+          <div>
+            <div class="text-[11px] tracking-[0.18em] text-champagne/75">CARD CONFIRMATION</div>
+            <h2 class="font-serifTC text-lg font-semibold text-champagne">確認牌面與正逆位</h2>
+            <p class="text-xs text-[#CFC5E2] mt-0.5">
+              辨識結果僅供參考，請確認左右順序；若有誤可手動調整（支援 22 張主牌、Luna 原創牌組示意；完整 78 張為規劃範圍）。
+            </p>
+          </div>
+
+          <div class="space-y-3">
+            ${state.drawnCards.map((item, idx) => {
+              const card = getCardById(item.cardId);
+              return `
+                <div class="rounded-2xl bg-nocturneDeep/75 border border-champagne/30 p-3.5 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-medium text-champagne">${POSITIONS[idx].label} · ${POSITIONS[idx].desc}</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-violetMystic/45 text-lotusMauve">信心度 ${item.confidence}</span>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <select data-card-select="${idx}" class="rounded-xl bg-dusk border border-champagne/35 px-3 py-2 text-xs text-white focus:outline-none">
+                      ${TAROT_DECK.map((c) => `<option value="${c.id}" ${c.id === item.cardId ? 'selected' : ''}>${c.name}</option>`).join('')}
+                    </select>
+
+                    <div class="grid grid-cols-2 gap-1.5">
+                      <button data-orient="${idx}:upright" type="button" class="orient-btn rounded-xl py-2 text-xs border cursor-pointer ${
+                        item.orientation === 'upright'
+                          ? 'bg-champagne/25 border-champagne text-champagne font-medium'
+                          : 'bg-nocturne/60 border-white/15 text-[#B9B0CC]'
+                      }">正位</button>
+                      <button data-orient="${idx}:reversed" type="button" class="orient-btn rounded-xl py-2 text-xs border cursor-pointer ${
+                        item.orientation === 'reversed'
+                          ? 'bg-lotusRose/25 border-lotusMauve text-white font-medium'
+                          : 'bg-nocturne/60 border-white/15 text-[#B9B0CC]'
+                      }">逆位</button>
+                    </div>
+                  </div>
+                  <div class="text-[11px] text-[#C8BFD9]">目前選定：${card.symbol} ${card.name}（${item.orientation === 'upright' ? '正位' : '逆位'}）</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="flex gap-2.5">
+            <button id="retakeBtn" type="button" class="px-4 py-3 rounded-2xl glass-soft text-xs text-champagne cursor-pointer">
+              重新拍照
+            </button>
+            <button id="confirmReadingBtn" type="button" class="gold-cta flex-1 py-3 rounded-2xl text-sm font-medium text-white cursor-pointer">
+              確認牌面，開始解讀
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderReading() {
+      const c0 = getCardById(state.drawnCards[0].cardId);
+      const c1 = getCardById(state.drawnCards[1].cardId);
+      const c2 = getCardById(state.drawnCards[2].cardId);
+      const closingQuote = CLOSING_QUOTES[state.quoteIndex % CLOSING_QUOTES.length];
+
+      return `
+        <section class="glass-panel rounded-3xl p-4 space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-[11px] tracking-[0.18em] text-champagne/75">READING & DIALOGUE</div>
+              <h2 class="font-serifTC text-lg font-semibold text-champagne">三張牌解讀</h2>
+              <p class="text-xs text-[#D6CCE8] mt-0.5">問題：${escapeHtml(state.question)}</p>
+            </div>
+            <button id="editCardsBtn" type="button" class="text-xs px-2.5 py-1 rounded-full glass-soft text-champagne shrink-0 cursor-pointer">
+              改牌面
+            </button>
+          </div>
+
+          <!-- 3 Interactive Flip Cards -->
+          <div class="grid grid-cols-3 gap-2">
+            ${state.drawnCards.map((item, idx) => {
+              const card = getCardById(item.cardId);
+              const isFlipped = state.flippedCards[idx];
+              const isRev = item.orientation === 'reversed';
+              return `
+                <button data-flip="${idx}" type="button" class="flip-card perspective-1000 h-36 w-full text-left cursor-pointer" aria-label="翻看${card.name}">
+                  <div class="relative w-full h-full transition-transform duration-500 transform-style-3d ${isFlipped ? 'rotate-y-180' : ''}">
+                    <!-- Front -->
+                    <div class="backface-hidden absolute inset-0 rounded-2xl bg-gradient-to-b from-violetMystic/60 to-nocturneDeep border border-champagne/50 p-2 flex flex-col justify-between">
+                      <div class="text-[10px] text-champagne/85">${POSITIONS[idx].label}</div>
+                      <div class="text-center ${isRev ? 'rotate-180' : ''}">
+                        <div class="text-2xl text-champagne">${card.symbol}</div>
+                        <div class="text-[11px] font-serifTC text-white leading-tight mt-1">${card.name.split(' ')[0]}</div>
+                      </div>
+                      <div class="text-[10px] text-center text-lotusMauve">${isRev ? '逆位 · 點擊詳情' : '正位 · 點擊詳情'}</div>
+                    </div>
+                    <!-- Back -->
+                    <div class="backface-hidden rotate-y-180 absolute inset-0 rounded-2xl bg-dusk border border-champagne/65 p-2 flex flex-col justify-between">
+                      <div class="text-[10px] text-champagne">${isRev ? '逆位提示' : '正位提示'}</div>
+                      <p class="text-[10px] leading-snug text-[#EFE9F7]">${escapeHtml(isRev ? card.reversed : card.upright)}</p>
+                      <span class="text-[10px] text-lotusMauve underline">看牌義圖鑑</span>
+                    </div>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Structured Reading -->
+          <div class="space-y-3 text-sm leading-relaxed">
+            <div class="rounded-2xl bg-violetMystic/30 border border-champagne/30 p-3.5">
+              <div class="text-xs font-medium text-champagne mb-1">核心訊息</div>
+              <p class="text-xs text-[#F2ECFA]">
+                這組牌從「${c0.name.split(' ')[0]}」走到「${c2.name.split(' ')[0]}」，核心不在於立刻找到唯一標準答案，而是先看清「${c1.name.split(' ')[0]}」所照出的拉扯，再把能量留給真正能滋養你的行動。
+              </p>
+            </div>
+
+            <div class="rounded-2xl bg-nocturneDeep/70 border border-champagne/20 p-3.5 space-y-2">
+              <div class="text-xs font-medium text-champagne">牌陣角色與關聯</div>
+              ${state.drawnCards.map((item, idx) => {
+                const card = getCardById(item.cardId);
+                const text = item.orientation === 'upright' ? card.upright : card.reversed;
+                return `
+                  <div class="flex items-start justify-between gap-2 text-xs">
+                    <div class="text-[#E6DFF2]">
+                      <span class="text-champagne font-medium">${POSITIONS[idx].label}（${card.name.split(' ')[0]}·${item.orientation === 'upright' ? '正位' : '逆位'}）：</span>
+                      ${escapeHtml(text)}
+                    </div>
+                    <button data-open-card="${card.id}" type="button" class="open-card-btn text-[11px] text-lotusMauve underline shrink-0 cursor-pointer">牌義</button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="rounded-2xl glass-soft p-3">
+                <div class="text-[11px] text-champagne font-medium mb-1">一個可行的小行動</div>
+                <p class="text-xs text-[#EAE2F8]">${escapeHtml(c2.practice)}</p>
+              </div>
+              <div class="rounded-2xl glass-soft p-3">
+                <div class="text-[11px] text-lotusMauve font-medium mb-1">反思問題</div>
+                <p class="text-xs text-[#EAE2F8]">如果此刻不需要討好任何人，你最想先替自己保留哪一塊空間？</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Follow-up Chips -->
+          <div class="space-y-2 pt-1">
+            <div class="text-[11px] text-[#C6BCE0]">延續本次問題與牌面追問：</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${['可以更具體嗎？', '我能做什麼？', '教我看這組牌'].map((chip) => `
+                <button data-chip="${chip}" type="button" class="followup-chip px-3 py-1.5 rounded-full text-xs glass-soft border border-champagne/35 text-champagne hover:bg-champagne/20 cursor-pointer">
+                  ${chip}
+                </button>
+              `).join('')}
+            </div>
+
+            ${state.followUps.map((msg) => `
+              <div class="rounded-2xl p-3 text-xs leading-relaxed ${
+                msg.role === 'user'
+                  ? 'bg-nocturneDeep/85 border border-lotusMauve/35 ml-6 text-white'
+                  : 'bg-violetMystic/35 border border-champagne/25 mr-4 text-[#F3EDFB]'
+              }">
+                <div class="text-[10px] opacity-75 mb-0.5">${msg.role === 'user' ? '你' : 'Luna 回應'}</div>
+                ${escapeHtml(msg.text)}
+              </div>
+            `).join('')}
+
+            <div class="flex gap-2">
+              <input id="followUpInput" type="text" class="flex-1 rounded-2xl bg-nocturneDeep/80 border border-champagne/30 px-3.5 py-2 text-xs text-white focus:outline-none focus:border-champagne" placeholder="針對這組牌繼續提問..." />
+              <button id="followUpSendBtn" type="button" class="gold-cta px-4 py-2 rounded-2xl text-xs text-white cursor-pointer">追問</button>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-champagne/15 flex items-center justify-between text-xs text-champagne/80">
+            <span class="font-serifTC italic">「${closingQuote}」</span>
+            <button id="rotateQuoteBtn" type="button" class="text-[11px] underline cursor-pointer">換一句</button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderLearn() {
+      const q = state.cardSearch.trim().toLowerCase();
+      const filtered = TAROT_DECK.filter((c) => {
+        const matchesFilter =
+          state.cardFilter === 'all' ||
+          (state.cardFilter === 'luna' && c.code.includes('LUNA')) ||
+          (state.cardFilter === 'major' && c.code.includes('MAJOR'));
+        const matchesQuery = !q || c.name.toLowerCase().includes(q) || c.upright.includes(q);
+        return matchesFilter && matchesQuery;
+      });
+
+      return `
+        <section class="glass-panel rounded-3xl p-4 space-y-4">
+          <div>
+            <div class="text-[11px] tracking-[0.18em] text-champagne/75">CARD MEANINGS & LUNA DECK</div>
+            <h2 class="font-serifTC text-lg font-semibold text-champagne">牌義學習區</h2>
+          </div>
+
+          <div class="flex gap-2">
+            <input id="cardSearchInput" type="text" value="${escapeHtml(state.cardSearch)}" class="flex-1 rounded-2xl bg-nocturneDeep/80 border border-champagne/30 px-3 py-2 text-xs text-white focus:outline-none" placeholder="搜尋牌名或關鍵意象..." />
+            <select id="cardFilterSelect" class="rounded-2xl bg-dusk border border-champagne/30 px-2.5 py-2 text-xs text-champagne">
+              <option value="all" ${state.cardFilter === 'all' ? 'selected' : ''}>全部</option>
+              <option value="major" ${state.cardFilter === 'major' ? 'selected' : ''}>大牌</option>
+              <option value="luna" ${state.cardFilter === 'luna' ? 'selected' : ''}>原創</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 gap-2.5">
+            ${filtered.map((card) => `
+              <button data-open-card="${card.id}" type="button" class="open-card-btn rounded-2xl bg-nocturneDeep/70 border border-champagne/25 p-3 text-left hover:border-champagne/60 transition cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <span class="font-serifTC text-sm font-medium text-champagne">${card.symbol} ${card.name}</span>
+                  <span class="text-[10px] text-lotusMauve">${card.code}</span>
+                </div>
+                <p class="text-xs text-[#D6CCE8] mt-1 line-clamp-2">${escapeHtml(card.upright)}</p>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- Luna Original Deck Story -->
+        <section class="glass-panel rounded-3xl p-4 space-y-2.5">
+          <h3 class="font-serifTC text-base font-semibold text-champagne">Luna 原創牌組故事</h3>
+          <p class="text-xs leading-relaxed text-[#E3DAF2]">
+            以蓮花、月相與霧藍粉紫為識別，實體牌組附 QR Code 連至專屬指南。QR Code 建議印於說明卡或手冊，避免破壞牌背對稱性。
+          </p>
+        </section>
+
+        <!-- Community Echoes (旅人回聲) -->
+        <section class="glass-panel rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-serifTC text-base font-semibold text-champagne">旅人回聲</h3>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-champagne/80">含示範標示</span>
+          </div>
+
+          <div class="space-y-2.5">
+            ${state.echoes.map((e) => `
+              <div class="rounded-2xl bg-nocturneDeep/70 border border-champagne/20 p-3 space-y-1">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="text-champagne font-medium">${escapeHtml(e.nick)} · ${escapeHtml(e.theme)}</span>
+                  <span class="text-lotusMauve">${e.isDemo ? '示範回饋' : '本機投稿'}</span>
+                </div>
+                <p class="text-xs text-[#EAE2F8] leading-relaxed">${escapeHtml(e.text)}</p>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Submit Echo Form -->
+          <div class="pt-2 border-t border-champagne/15 space-y-2">
+            <div class="text-xs text-champagne/90">留下匿名感受（預設不公開原始私人問題）</div>
+            <input id="echoNickInput" type="text" class="w-full rounded-xl bg-nocturneDeep/80 border border-champagne/25 px-3 py-2 text-xs text-white" placeholder="靈性暱稱（例如：星河旅人）" />
+            <textarea id="echoTextInput" rows="2" class="w-full rounded-xl bg-nocturneDeep/80 border border-champagne/25 px-3 py-2 text-xs text-white" placeholder="分享解讀後的感受或反思..."></textarea>
+            <label class="flex items-center gap-2 text-[11px] text-[#D6CCE8] cursor-pointer">
+              <input id="echoConsentInput" type="checkbox" class="accent-[#E6C79C]" />
+              <span>我同意在移除私人問題的前提下，以匿名卡片形式呈現</span>
+            </label>
+            <button id="submitEchoBtn" type="button" class="gold-cta w-full py-2.5 rounded-2xl text-xs text-white cursor-pointer">
+              送出旅人回聲（本機原型）
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderProfile() {
+      return `
+        <section class="glass-panel rounded-3xl p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[11px] tracking-[0.18em] text-champagne/75">SETTINGS & PRIVACY</div>
+              <h2 class="font-serifTC text-lg font-semibold text-champagne">我的 · 隱私與概念設定</h2>
+            </div>
+            <span class="text-xs px-3 py-1 rounded-full bg-champagne/20 border border-champagne/40 text-champagne">
+              體驗次數：${state.creditsRemaining}
+            </span>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <label class="flex items-center justify-between rounded-2xl bg-nocturneDeep/70 border border-champagne/20 p-3 cursor-pointer">
+              <div>
+                <div class="text-champagne font-medium">減少動態（Reduced Motion）</div>
+                <div class="text-[#C6BCE0] text-[11px]">降低呼吸光暈、浮動與掃描動畫</div>
+              </div>
+              <input id="reducedMotionToggle" type="checkbox" ${state.reducedMotion ? 'checked' : ''} class="accent-[#E6C79C] w-4 h-4" />
+            </label>
+
+            <div class="rounded-2xl bg-nocturneDeep/70 border border-champagne/20 p-3 space-y-1.5">
+              <label for="deckScopeSelect" class="text-champagne font-medium block">支援牌組範圍說明</label>
+              <select id="deckScopeSelect" class="w-full rounded-xl bg-dusk border border-champagne/30 px-3 py-2 text-xs text-white">
+                <option value="luna" ${state.deckScope === 'luna' ? 'selected' : ''}>22 張大牌＋Luna 原創牌組（原型預設）</option>
+                <option value="major22" ${state.deckScope === 'major22' ? 'selected' : ''}>僅 22 張大阿爾克那</option>
+                <option value="full78" ${state.deckScope === 'full78' ? 'selected' : ''}>完整 78 張（規劃中）</option>
+              </select>
+            </div>
+
+            <div class="rounded-2xl bg-nocturneDeep/70 border border-champagne/20 p-3 space-y-1.5">
+              <label for="retentionSelect" class="text-champagne font-medium block">圖片與對話保留政策</label>
+              <select id="retentionSelect" class="w-full rounded-xl bg-dusk border border-champagne/30 px-3 py-2 text-xs text-white">
+                <option value="session" ${state.retentionPolicy === 'session' ? 'selected' : ''}>僅本次工作階段（關閉即清除）</option>
+                <option value="7days" ${state.retentionPolicy === '7days' ? 'selected' : ''}>保留 7 天供回顧（規劃）</option>
+                <option value="manual" ${state.retentionPolicy === 'manual' ? 'selected' : ''}>由使用者手動刪除</option>
+              </select>
+            </div>
+
+            <button id="clearHistoryBtn" type="button" class="w-full py-2.5 rounded-2xl border border-lotusRose/45 bg-lotusRose/15 text-lotusMauve hover:bg-lotusRose/25 cursor-pointer">
+              清除本機追問與暫存紀錄
+            </button>
+          </div>
+        </section>
+
+        <!-- Collapsible PDF v1 Concept & Open Decisions -->
+        <section class="glass-panel rounded-3xl p-4 space-y-3">
+          <button id="toggleSpecBtn" type="button" class="w-full flex items-center justify-between text-left cursor-pointer">
+            <div>
+              <div class="text-[11px] tracking-[0.16em] text-champagne/75">PDF v1 PROPOSAL</div>
+              <h3 class="font-serifTC text-base font-semibold text-champagne">產品概念與待確認事項</h3>
+            </div>
+            <span class="text-champagne text-sm">${state.specOpen ? '−' : '+'}</span>
+          </button>
+
+          ${state.specOpen ? `
+            <div class="space-y-3 text-xs leading-relaxed text-[#E5DDF4] pt-2 border-t border-champagne/15">
+              <div>
+                <div class="text-champagne font-medium mb-1">付費與退款原則建議</div>
+                <p>固定牌義與故事可免費；AI 個人化解讀依次數計費，牌面確認後才進入付費解讀；辨識或技術失敗需另訂次數退回規則。</p>
+              </div>
+              <div>
+                <div class="text-champagne font-medium mb-1">待確認事項（#1–#5）</div>
+                <ul class="list-disc pl-4 space-y-1">
+                  <li>① 首發支援 22 張或完整 78 張及牌組清單</li>
+                  <li>② 正逆位、新手預設與牌陣規則</li>
+                  <li>③ 角色名稱、語氣樣本、免費額度與付費單位</li>
+                  <li>④ 圖片/對話保留期限與匿名回饋審核方式</li>
+                  <li>⑤ 以介面原型測試輸入問題、擺牌、拍照、確認與解讀</li>
+                </ul>
+              </div>
+            </div>
+          ` : ''}
+        </section>
+      `;
+    }
+
+    function render() {
+      const container = document.getElementById('viewContainer');
+      const map = {
+        home: renderHome,
+        guide: renderGuide,
+        tutorial: renderTutorial,
+        camera: renderCamera,
+        confirm: renderConfirm,
+        reading: renderReading,
+        learn: renderLearn,
+        profile: renderProfile,
+      };
+      container.innerHTML = (map[state.route] || renderHome)();
+      updateNavHighlight();
+      updateDeckBadge();
+      bindEvents();
+    }
+
+    // =========================================================
+    // 5. Event Binding
+    // =========================================================
+    function bindEvents() {
+      // Home
+      document.getElementById('startReadingBtn')?.addEventListener('click', () => setRoute('camera'));
+      document.getElementById('tutorialBtn')?.addEventListener('click', () => setRoute('tutorial'));
+      document.getElementById('openGuideBtn')?.addEventListener('click', () => {
+        state.guideStep = 0;
+        setRoute('guide');
+      });
+      document.querySelectorAll('.theme-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.theme = btn.dataset.theme;
+          const themeObj = THEMES.find((t) => t.id === state.theme);
+          if (themeObj) state.question = themeObj.sample;
+          render();
+        });
+      });
+      document.getElementById('questionInput')?.addEventListener('input', (e) => {
+        state.question = e.target.value;
+      });
+      document.getElementById('resetSampleBtn')?.addEventListener('click', () => {
+        const themeObj = THEMES.find((t) => t.id === state.theme);
+        if (themeObj) {
+          state.question = themeObj.sample;
+          render();
+          showToast(`已套用「${themeObj.label}」示範問題`);
+        }
+      });
+      document.getElementById('goCameraFromHomeBtn')?.addEventListener('click', () => {
+        if (!state.question.trim()) {
+          showToast('請先輸入問題，或選擇「先聊聊」');
+          return;
+        }
+        setRoute('camera');
+      });
+
+      // Guide
+      document.getElementById('skipGuideBtn')?.addEventListener('click', () => setRoute('camera'));
+      document.getElementById('guideSendBtn')?.addEventListener('click', () => {
+        const input = document.getElementById('guideInput');
+        const val = (input?.value || '').trim();
+        if (state.guideStep === 0) {
+          state.guideAnswers.feeling = val || '最近有些在意的事';
+          state.guideStep = 1;
+        } else if (state.guideStep === 1) {
+          state.guideAnswers.intent = val || '釐清目前的狀況與下一步';
+          state.suggestedQuestion = `面對「${state.guideAnswers.feeling}」，我需要理解什麼，又可以怎麼行動？`;
+          state.guideStep = 2;
+        }
+        render();
+      });
+      document.getElementById('acceptSuggestedBtn')?.addEventListener('click', () => {
+        const edited = document.getElementById('suggestedQuestionInput')?.value?.trim();
+        state.question = edited || state.suggestedQuestion;
+        setRoute('camera');
+      });
+      document.getElementById('keepOriginalBtn')?.addEventListener('click', () => {
+        setRoute('camera');
+      });
+
+      // Tutorial
+      document.getElementById('tutorialToCameraBtn')?.addEventListener('click', () => setRoute('camera'));
+
+      // Camera
+      document.getElementById('backToTutorialBtn')?.addEventListener('click', () => setRoute('tutorial'));
+      const runScan = (source) => {
+        state.uploadedSource = source;
+        state.scanStatus = 'scanning';
+        render();
+        setTimeout(() => {
+          state.scanStatus = 'done';
+          setRoute('confirm');
+          showToast('已完成模擬辨識，請確認牌面');
+        }, 1200);
+      };
+      document.getElementById('simulateScanBtn')?.addEventListener('click', () => runScan('camera'));
+      document.getElementById('albumUploadBtn')?.addEventListener('click', () => runScan('album'));
+
+      // Confirm
+      document.getElementById('retakeBtn')?.addEventListener('click', () => {
+        state.scanStatus = 'idle';
+        setRoute('camera');
+      });
+      document.querySelectorAll('[data-card-select]').forEach((sel) => {
+        sel.addEventListener('change', (e) => {
+          const idx = Number(sel.dataset.cardSelect);
+          state.drawnCards[idx].cardId = e.target.value;
+          state.drawnCards[idx].confidence = '手動確認';
+          render();
+        });
+      });
+      document.querySelectorAll('.orient-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const [idxStr, orient] = btn.dataset.orient.split(':');
+          state.drawnCards[Number(idxStr)].orientation = orient;
+          render();
+        });
+      });
+      document.getElementById('confirmReadingBtn')?.addEventListener('click', () => {
+        state.flippedCards = [false, false, false];
+        state.followUps = [];
+        setRoute('reading');
+      });
+
+      // Reading
+      document.getElementById('editCardsBtn')?.addEventListener('click', () => setRoute('confirm'));
+      document.querySelectorAll('.flip-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.flip);
+          state.flippedCards[idx] = !state.flippedCards[idx];
+          render();
+        });
+      });
+      document.querySelectorAll('.followup-chip').forEach((chip) => {
+        chip.addEventListener('click', () => appendFollowUp(chip.dataset.chip));
+      });
+      document.getElementById('followUpSendBtn')?.addEventListener('click', () => {
+        const input = document.getElementById('followUpInput');
+        const text = (input?.value || '').trim();
+        if (!text) return;
+        appendFollowUp(text);
+      });
+      document.getElementById('rotateQuoteBtn')?.addEventListener('click', () => {
+        state.quoteIndex = (state.quoteIndex + 1) % CLOSING_QUOTES.length;
+        render();
+      });
+
+      // Card Modal triggers
+      document.querySelectorAll('.open-card-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openCardModal(btn.dataset.openCard);
+        });
+      });
+
+      // Learn
+      document.getElementById('cardSearchInput')?.addEventListener('input', (e) => {
+        state.cardSearch = e.target.value;
+        render();
+      });
+      document.getElementById('cardFilterSelect')?.addEventListener('change', (e) => {
+        state.cardFilter = e.target.value;
+        render();
+      });
+      document.getElementById('submitEchoBtn')?.addEventListener('click', () => {
+        const nick = (document.getElementById('echoNickInput')?.value || '').trim() || '匿名旅人';
+        const text = (document.getElementById('echoTextInput')?.value || '').trim();
+        const consent = document.getElementById('echoConsentInput')?.checked;
+        if (!text) {
+          showToast('請先寫下你的感受');
+          return;
+        }
+        if (!consent) {
+          showToast('請先勾選匿名呈現同意');
+          return;
+        }
+        state.echoes.unshift({
+          id: 'echo-' + Date.now(),
+          nick,
+          theme: THEMES.find((t) => t.id === state.theme)?.label || '自我與其他',
+          text,
+          isDemo: false,
+          consent: true,
+        });
+        render();
+        showToast('已加入本機旅人回聲卡片');
+      });
+
+      // Profile
+      document.getElementById('reducedMotionToggle')?.addEventListener('change', (e) => {
+        state.reducedMotion = e.target.checked;
+        document.body.classList.toggle('reduced-motion', state.reducedMotion);
+        showToast(state.reducedMotion ? '已開啟減少動態' : '已恢復柔和動態');
+      });
+      document.getElementById('deckScopeSelect')?.addEventListener('change', (e) => {
+        state.deckScope = e.target.value;
+        updateDeckBadge();
+        showToast('已更新牌組範圍說明');
+      });
+      document.getElementById('retentionSelect')?.addEventListener('change', (e) => {
+        state.retentionPolicy = e.target.value;
+        showToast('已更新保留政策偏好');
+      });
+      document.getElementById('clearHistoryBtn')?.addEventListener('click', () => {
+        state.followUps = [];
+        state.guideAnswers = { feeling: '', intent: '' };
+        state.guideStep = 0;
+        render();
+        showToast('已清除本機追問與引導暫存');
+      });
+      document.getElementById('toggleSpecBtn')?.addEventListener('click', () => {
+        state.specOpen = !state.specOpen;
+        render();
+      });
+    }
+
+    function appendFollowUp(userText) {
+      const c2 = getCardById(state.drawnCards[2].cardId);
+      let reply = `延續「${state.question}」，從第三張牌「${c2.name}」來看，建議先專注在：${c2.practice}`;
+      if (userText.includes('具體')) {
+        reply = `更具體一點：今天先挑一件 10 分鐘內能完成的小事，把「想清楚」拆成「寫下三行觀察」，避免一次承擔整段關係或職涯的重量。`;
+      } else if (userText.includes('教我看')) {
+        reply = `看這組牌時，先比對①現況與②阻礙是否指向同一種情緒；若兩者都在提醒緊繃，③建議就是替自己降速，而不是急著證明什麼。`;
+      }
+      state.followUps.push({ role: 'user', text: userText });
+      state.followUps.push({ role: 'assistant', text: reply });
+      render();
+    }
+
+    function openCardModal(cardId) {
+      const card = getCardById(cardId);
+      document.getElementById('modalCardNum').textContent = card.code;
+      document.getElementById('modalCardTitle').textContent = `${card.symbol} ${card.name}`;
+      document.getElementById('modalCardBody').innerHTML = `
+        <div class="rounded-2xl bg-nocturneDeep/75 border border-champagne/25 p-3">
+          <div class="text-xs text-champagne font-medium mb-0.5">正位核心</div>
+          <p class="text-xs">${escapeHtml(card.upright)}</p>
+        </div>
+        <div class="rounded-2xl bg-nocturneDeep/75 border border-lotusMauve/25 p-3">
+          <div class="text-xs text-lotusMauve font-medium mb-0.5">逆位提示</div>
+          <p class="text-xs">${escapeHtml(card.reversed)}</p>
+        </div>
+        <div>
+          <div class="text-xs text-champagne/90 font-medium mb-0.5">象徵細節</div>
+          <p class="text-xs text-[#E2D9F0]">${escapeHtml(card.details)}</p>
+        </div>
+        <div>
+          <div class="text-xs text-champagne/90 font-medium mb-0.5">常見誤解</div>
+          <p class="text-xs text-[#E2D9F0]">${escapeHtml(card.misconception)}</p>
+        </div>
+        <div class="rounded-2xl glass-soft p-3">
+          <div class="text-xs text-champagne font-medium mb-0.5">練習問題</div>
+          <p class="text-xs text-white">${escapeHtml(card.practice)}</p>
+        </div>
+      `;
+      document.getElementById('cardModal').classList.remove('hidden');
+    }
+
+    // Global shell listeners
+    document.getElementById('closeModalBtn').addEventListener('click', () => {
+      document.getElementById('cardModal').classList.add('hidden');
+    });
+    document.getElementById('cardModal').addEventListener('click', (e) => {
+      if (e.target.id === 'cardModal') e.currentTarget.classList.add('hidden');
+    });
+    document.getElementById('headerLogoBtn').addEventListener('click', () => setRoute('home'));
+    document.getElementById('headerProfileBtn').addEventListener('click', () => setRoute('profile'));
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nav = btn.dataset.nav;
+        if (nav === 'reading') {
+          setRoute(state.scanStatus === 'done' ? 'reading' : 'camera');
+        } else {
+          setRoute(nav);
+        }
+      });
+    });
+    document.getElementById('toggleFrameBtn')?.addEventListener('click', (e) => {
+      const shell = document.getElementById('appShell');
+      shell.classList.toggle('framed-mode');
+      e.target.textContent = shell.classList.contains('framed-mode') ? '手機框' : '全寬';
+    });
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
